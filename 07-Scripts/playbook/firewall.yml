@@ -1,0 +1,76 @@
+## This playbook configures the firewall on a Debian system through VmWare Player.
+
+
+- hosts: webservers
+  tasks:
+    - name: Open HTTP port in the firewall
+      ufw:
+        rule: allow
+        port: 80
+        proto: tcp
+      become: yes
+
+    - name: Open HTTPS port in the firewall
+      ufw:
+        rule: allow
+        port: 443
+        proto: tcp
+      become: yes
+
+    - name: Reload the firewall to apply changes
+      ufw:
+        state: reloaded
+      become: yes
+
+    - name: Verify that the firewall is active
+      ufw:
+        state: enabled
+      become: yes
+
+    - name: Verify that HTTP port is allowed in the firewall
+      ufw:
+        rule: allow
+        port: 80
+        proto: tcp
+      become: yes
+
+    - name: Verify that HTTPS port is allowed in the firewall
+      ufw:
+        rule: allow
+        port: 443
+        proto: tcp
+      become: yes
+
+    - name: Verify that the firewall rules are applied
+      command: ufw status
+      become: yes
+      register: ufw_status
+
+    - name: Display the firewall status
+      debug:
+        var: ufw_status.stdout
+      become: yes
+
+    - name: Fail if HTTP port is not allowed
+      fail:
+        msg: "HTTP port is not allowed in the firewall."
+      when: ufw_status.stdout.find("80/tcp") == -1
+      become: yes
+
+    - name: Fail if HTTPS port is not allowed
+      fail:
+        msg: "HTTPS port is not allowed in the firewall."
+      when: ufw_status.stdout.find("443/tcp") == -1
+      become: yes
+
+    - name: Fail if firewall rules are not applied
+      fail:
+        msg: "Firewall rules are not applied correctly."
+      when: ufw_status.stdout.find("80/tcp") == -1 or ufw_status.stdout.find("443/tcp") == -1
+      become: yes
+
+    - name: Success message if all firewall rules are applied
+      debug:
+        msg: "All firewall rules are applied correctly."
+      when: ufw_status.stdout.find("80/tcp") != -1 and ufw_status.stdout.find("443/tcp") != -1
+      become: yes
