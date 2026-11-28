@@ -1,0 +1,44 @@
+## This playbook configures a web server hosted on a Debian system through VmWare Player.
+
+- hosts: webservers
+  tasks:
+    - name: Install Apache web server
+      apt:
+        name: apache2
+        state: present
+      become: yes
+
+    - name: Ensure Apache is running
+      service:
+        name: apache2
+        state: started
+        enabled: yes
+      become: yes
+    - name: Open HTTP port in the firewall
+      ufw:
+        rule: allow
+        port: 80
+        proto: tcp
+      become: yes
+
+    - name: Open HTTPS port in the firewall
+      ufw:
+        rule: allow
+        port: 443
+        proto: tcp
+      become: yes
+    - name: Reload the firewall to apply changes
+      ufw:
+        state: reloaded
+      become: yes
+    - name: Verify that the firewall is active
+      ufw:
+        state: enabled
+      become: yes
+
+    - name: Verify that Apache is running
+      service:
+        name: apache2
+        state: started
+        enabled: yes
+      become: yes
