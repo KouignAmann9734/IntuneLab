@@ -4,12 +4,12 @@
       shell: |
         iptables -A INPUT -s SRV-ADM-01 -d FW-01 -p tcp -dport 22 -j ACCEPT
         iptables -A FORWARD -i $LAN -o $WAN -p tcp -m multiport --dports 80,443 -j ACCEPT
-        iptables -A FORWARD -s SRV_AD-01 -d $WAN -p udp --dport 53 -j ACCEPT
-        iptables -A FORWARD -s SRV_AD-01 -d $WAN -p tcp --dport 53 -j ACCEPT
+        iptables -A FORWARD -s Mercury_Server -d $WAN -p udp --dport 53 -j ACCEPT
+        iptables -A FORWARD -s Mercury_Server -d $WAN -p tcp --dport 53 -j ACCEPT
         iptables -A FORWARD -i $LAN -o $DMZ -p tcp -m multiport --dports 80,443 -j ACCEPT
-        iptables -A FORWARD -s ADM-01 -i $LAN -o $DMZ -d SRV_WEB-01 -p tcp --dport 22 -j ACCEPT
+        iptables -A FORWARD -s ADM-01 -i $LAN -o $DMZ -d SRV-WEB-01 -p tcp --dport 22 -j ACCEPT
         iptables -A FORWARD -s SRV-WEB-01 -i $DMZ -o $WAN -p tcp -m multiport –dports 80,443 -j ACCEPT
-        iptables -A FORWARD -s SRV_WEB-01 -i $DMZ -o $WAN -p udp --dport 53
+        iptables -A FORWARD -s SRV-WEB-01 -i $DMZ -o $WAN -p udp --dport 53
         iptables -t nat -A POSTROUTING -o $WAN -s $NET_LAN -j MASQUERADE
         iptables -t nat -A POSTROUTING -o $WAN -s $NET_DMZ -j MASQUERADE  
       become: yes
@@ -24,14 +24,18 @@
         stdin: |
           iptables -A INPUT -s SRV-ADM-01 -d FW-01 -p tcp -dport 22 -j ACCEPT
           iptables -A FORWARD -i $LAN -o $WAN -p tcp -m multiport --dports 80,443 -j ACCEPT
-          iptables -A FORWARD -s SRV_AD-01 -d $WAN -p udp --dport 53 -j ACCEPT
-          iptables -A FORWARD -s SRV_AD-01 -d $WAN -p tcp --dport 53 -j ACCEPT
+          iptables -A FORWARD -s Mercury_Server -d $WAN -p udp --dport 53 -j ACCEPT
+          iptables -A FORWARD -s Mercury_Server -d $WAN -p tcp --dport 53 -j ACCEPT
           iptables -A FORWARD -i $LAN -o $DMZ -p tcp -m multiport --dports 80,443 -j ACCEPT
-          iptables -A FORWARD -s ADM-01 -i $LAN -o $DMZ -d SRV_WEB-01 -p tcp --dport 22 -j ACCEPT
+          iptables -A FORWARD -s ADM-01 -i $LAN -o $DMZ -d SRV-WEB-01 -p tcp --dport 22 -j ACCEPT
           iptables -A FORWARD -s SRV-WEB-01 -i $DMZ -o $WAN -p tcp -m multiport –dports 80,443 -j ACCEPT
-          iptables -A FORWARD -s SRV_WEB-01 -i $DMZ -o $WAN -p udp --dport 53
+          iptables -A FORWARD -s SRV-WEB-01 -i $DMZ -o $WAN -p udp --dport 53
           iptables -t nat -A POSTROUTING -o $WAN -s $NET_LAN -j MASQUERADE
           iptables -t nat -A POSTROUTING -o $WAN -s $NET_DMZ -j MASQUERADE
           
           echo "Firewall rules applied successfully"
           exit 0
+
+
+
+  
