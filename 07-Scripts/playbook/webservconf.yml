@@ -1,6 +1,8 @@
 ## This playbook configures a web server hosted on a Debian system through VmWare Player.
 
-- hosts: webservers
+- hosts: localhost
+  connection: local
+  become: yes
   tasks:
     - name: Install Apache web server
       apt:
